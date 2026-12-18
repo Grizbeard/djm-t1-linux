@@ -4561,7 +4561,7 @@
   "In SELECT's second layer: as the sampler, a button plays or stops its sampler (an empty one loads the selected track), SHIFT + button ejects, ACTIVE switches between play-while-held and toggle, SHIFT + ACTIVE switches repeat. As cue loop, a button starts a loop at its hot cue, as long as the deck's loop length, and pressing it again leaves the loop; an empty button sets a hot cue there first. ACTIVE switches cues 1-4 and 5-8 as in hot cue mode, and SHIFT + button clears the cue. As loop roll, a button rolls 1/8, 1/4, 1/2 or 1 beat while held, with slip, so on release the track carries on from where it would have been; ACTIVE (lit) switches the buttons to 1/32, 1/16, 1/8 and 1/4. Each button's light shows a sampler that holds something, a hot cue that exists, or a roll that is running. AUTO LOOP does the same in both layers: loop length, loop on/off, and with SHIFT the beatjump and its length. Sampler gain, which SHIFT + AUTO LOOP used to set in the sampler layer, is no longer on the panel.",
   "BROWSE PUSH moves between the Terminal-wide skin's pages: off the library page it opens the library, and in the library's track list it goes back to the decks. In the tree it still expands a folder or opens a crate. SHIFT + BROWSE PUSH opens the library on the tree, or swaps focus between the tree and the track list. LOAD A/B go back to the decks once the deck has actually taken the track; a rejected load stays put. With a skin that has no [Tab] pages, all of these behave as before.",
   "SHIFT + AUTO LOOP is beatjump: SHIFT + turn jumps back or forward by the deck's beatjump length, one jump per detent, and SHIFT + push steps that length through 1, 2, 4, 8, 16 and 32 beats and round again. The length shows on the deck's beatjump row when the options page shows it. The stock mapping's SHIFT + turn moved the loop instead.",
-  "The decks are taken out of Mixxx's Main mix at every start ([ChannelN],main_mix 0): they reach the mixer on their own USB outputs (1/2 and 3/4), and Main is left for the samplers, sent to USB 5/6, the DJM-T1's master return. With a deck still in Main it would reach the master twice, the second time past its channel fader. Their own outputs do not depend on main_mix."
+  "The decks are kept in Mixxx's Main mix at every start ([ChannelN],main_mix 1), because Mixxx applies effect units (and its own deck volume and crossfader) only to channels in Main: with main_mix 0 a deck reaches its output dry, and every effect is silent. They reach the mixer on their own USB outputs (1/2 and 3/4). Main itself is left unassigned in Sound Hardware, so the decks are not heard twice; the samplers, which sit in the centre of the crossfader, go to USB 5/6 (the DJM-T1's master return) through the centre bus output instead. Mixxx's crossfader is unmapped and stays centred, where its additive curve passes both decks at full level."
  ],
  "actions": [
   {
@@ -4656,12 +4656,12 @@
   {
    "group": "[Channel1]",
    "key": "main_mix",
-   "value": 0
+   "value": 1
   },
   {
    "group": "[Channel2]",
    "key": "main_mix",
-   "value": 0
+   "value": 1
   }
  ],
  "page_nav": {
