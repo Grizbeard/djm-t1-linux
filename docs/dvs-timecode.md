@@ -21,7 +21,8 @@ ordinary audio on the mixer's USB input channels. Mixxx's built-in vinyl-control
 decoder turns it into scratch/position/pitch for the assigned deck. No extra
 hardware beyond the control records the setup already uses with Traktor.
 
-The input selector position does **not** gate this. The manual is explicit that
+The input selector position does **not** gate this, provided the mixer is
+set to send PHONO (see the channel map below). The manual is explicit that
 DVS runs with the selector on `USB` (Operating Instructions p.12, step 1); the
 phono/CD jacks are digitized and sent to the computer regardless of where the
 selector sits. That is the whole trick of a Traktor Scratch certified mixer: the
@@ -42,7 +43,19 @@ the pairs are fixed except for USB 5/6:
 
 Whether 1/2 and 3/4 carry the **PHONO** or the **CD** input is set in the
 DJM-T1 Setting Utility, `MIXER OUTPUT` tab. Turntables need *CH1/CH2 Timecode
-PHONO*; CDJs need *Timecode CD*.
+PHONO*; CDJs need *Timecode CD*. The block diagram (p.31) shows why it
+matters: each channel has a single converter behind a CD/PHONO switch. With
+the panel selector on PHONO the switch follows the panel; on USB it follows
+this setting, and the default is CD.
+
+On Linux there is no Setting Utility: `djm_midi` sends the setting at start,
+as register `0x8002` (`wValue` = setting << 8 | value). `0x1103` and `0x2203`
+are PC input 1/2 and 3/4 = Pre Trim PHONO; `0x1100`/`0x2200`, the values
+captured from the Windows driver, are Pre Trim CD. Until 2026-12-18 the
+bridge sent the CD values, so with the selectors on USB the computer got the
+empty CD jacks and vinyl control heard silence; on PHONO the timecode arrived
+but the channel played it. Found on the rig by recording the USB inputs and
+trying the register's values (the mixer refuses unknown ones with a stall).
 
 The capture work ([../audio/README.md](../audio/README.md)) found input channels
 0/1 and 4/5 carrying signal with 2/3 near-silent, which fits: 0/1 is CH1's

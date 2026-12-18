@@ -60,8 +60,17 @@ int main(int argc, char **argv) {
     // the ALSA driver, so hw:X,0,0 stays available for amidi/Mixxx afterward.
     if (verbose) printf("djm_arm: arming DJM-T1 MIDI...\n");
     int ok = 1;
-    ok &= wr(0x1100, 0x8002) == 0; rd(0x8002);
-    ok &= wr(0x2200, 0x8002) == 0; rd(0x8002);
+    // Register 0x8002 is the Setting Utility's "Mixer Audio Output": what the
+    // mixer sends the computer (manual p.26, block diagram p.31). wValue is
+    // setting << 8 | value. 0x11 = PC input 1/2, 0x22 = PC input 3/4, where
+    // value 0 is "Pre Trim CD" and 3 is "Pre Trim PHONO"; 0x03 = PC input 5/6,
+    // 0x0a = REC OUT. The values captured from Windows were the CD defaults, so
+    // with the input selectors on USB the computer got the empty CD jacks and
+    // vinyl control heard nothing. Turntables need PHONO (found 2026-12-18;
+    // the mixer rejects other values with a stall). For CDJs on the CD jacks,
+    // use 0x1100 and 0x2200.
+    ok &= wr(0x1103, 0x8002) == 0; rd(0x8002);
+    ok &= wr(0x2203, 0x8002) == 0; rd(0x8002);
     ok &= wr(0x030a, 0x8002) == 0; rd(0x8002);
     ok &= wr(0x0000, 0x8003) == 0;
     ok &= wr(0x0000, 0x8004) == 0;
