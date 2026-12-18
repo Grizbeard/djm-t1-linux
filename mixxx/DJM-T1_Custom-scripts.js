@@ -93,8 +93,8 @@ DJMT1.STARTUP = [
     ["[EffectRack1_EffectUnit3]", "group_[Channel2]_enable", 1, false],
     ["[EffectRack1_EffectUnit4]", "group_[Channel1]_enable", 0, false],
     ["[EffectRack1_EffectUnit4]", "group_[Channel2]_enable", 1, false],
-    ["[Channel1]", "main_mix", 0, false],
-    ["[Channel2]", "main_mix", 0, false],
+    ["[Channel1]", "main_mix", 1, false],
+    ["[Channel2]", "main_mix", 1, false],
 ];
 
 DJMT1.applyStartup = function () {
