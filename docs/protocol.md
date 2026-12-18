@@ -19,7 +19,7 @@ driver issues once on bind:
 
 ```
 SETUP 40 03 wValue=0x1100 wIndex=0x8002   (then GET 0xC0 0x00 wIndex=0x8002, len 3 -> 00 01 00)
-SETUP 40 03 wValue=0x2200 wIndex=0x8002   (GET -> 00 01 00)
+SETUP 40 03 wValue=0x2200 wIndex=0x8002   (GET -> 00 01 00)   [djm_midi now sends 0x1103, 0x2203: below]
 SETUP 40 03 wValue=0x030a wIndex=0x8002   (GET -> 00 01 00)
 SETUP 40 03 wValue=0x0000 wIndex=0x8003
 SETUP 40 03 wValue=0x0000 wIndex=0x8004
@@ -28,6 +28,32 @@ SETUP 40 03 wValue=0x0000 wIndex=0x8004
 `wIndex` `0x8002/0x8003/0x8004` look like device registers; `wValue` is the value
 written. The `0xC0` reads return `00 01 00` (a status/ack). `djm_arm` replays this
 verbatim; the device responds identically on Linux and on Windows.
+
+### Register 0x8002: what the mixer sends the computer
+
+Found on the rig on 2026-12-18. `0x8002` is the Setting Utility's *Mixer Audio
+Output* (manual p.26): `wValue` is `setting << 8 | value`.
+
+| Setting (high byte) | Value (low byte) | Meaning |
+|---|---|---|
+| `0x11` PC input 1/2 (CH1) | `0x00` | Pre Trim CD (the value in the Windows capture) |
+| | `0x03` | Pre Trim PHONO: the turntable, whatever the selector says |
+| `0x22` PC input 3/4 (CH2) | `0x00` / `0x03` | as for CH1 |
+| `0x03` PC input 5/6 | `0x0a` | REC OUT |
+
+Each channel has one converter behind a CD/PHONO switch (block diagram p.31). With
+the input selector on PHONO the panel sets the switch; on USB this register does.
+So with the Windows values and the selectors on USB, the computer gets the empty
+CD jacks: no timecode. `djm_midi` now sends `0x1103` and `0x2203`.
+
+The setting is not stored: power-cycling the mixer or re-enumerating it puts the
+CD default back, and `djm_midi` sends it again whenever it starts.
+
+The ack after a write tells the values apart: `00 01 00` accepted, `00 02 02`
+refused. Most values are refused. **Do not try values blindly**, though: `0x1101`
+stalled the endpoint (`00 02 01`), the SSH session dropped and the Pi rebooted.
+A sweep of the low byte from 0x01 to 0xff, with the original written back after
+each value and the USB inputs recorded each time, is what found `0x03`.
 
 ## The gate: arming is necessary, not sufficient
 

@@ -172,14 +172,53 @@ left and right, and the master meter moved while the channel meters stayed
 still. So anything Mixxx sends to 5/6, an echo tail included, is untouched by
 the channel faders.
 
-## Still to check on the bench
+## Checking the timecode
 
-- **Signal level / phono stage:** confirm the inputs deliver a clean, correctly
-  leveled timecode signal (the mixer's phono preamp is already in the path;
-  verify the decoder locks and shows a steady quality reading).
-- **Timecode type:** confirm which format your control records use and that
-  Mixxx locks onto them.
+Measured on the rig (2026-12-18) with Serato CV02 records: the timecode arrives
+at about -20 dBFS on each of USB 1-4, a clean 1 kHz pair, and Mixxx's own xwax
+decoder reads pitch 1.000 and a steadily advancing position from it.
 
-The audio path that makes DVS possible is already built and verified, so what
-remains is configuration rather than new code. This is the DJM-T1's original
-purpose, running on Linux.
+[`tools/dvs-check/`](../tools/dvs-check/) has the two tools that showed this,
+for the next time DVS misbehaves:
+
+- `dvs-capture.sh` stops Mixxx (the card can only be opened once), records the
+  six USB inputs for a few seconds, starts Mixxx again and prints each input's
+  level and frequency. Silence on 1-4 with the records playing means the mixer
+  is not sending them (selector, or register `0x8002`); timecode there means it
+  is, and the problem is on the computer's side.
+- `tcline` runs Mixxx's decoder over that recording and prints, every half
+  second, the level, the pitch and the record position it finds. A pitch near
+  1.000 with no position means the wrong timecode type is set (side A for a
+  side B record, say).
+
+## Open: DVS stopping on USB
+
+Seen on the appliance on 2026-12-18, not yet explained. With the selectors on
+USB, DVS worked after a fresh boot, but more than once a deck stopped following
+its record after a while. With the selectors on PHONO it has always worked
+(the channel then plays the timecode itself). What is known:
+
+- At one failure the mixer was still sending clean timecode on both pairs
+  (recorded at the USB inputs while Mixxx was frozen on the decks), so that
+  time at least the routing had not been lost.
+- One record gave a perfect pitch but never a side A position. In absolute
+  mode that alone stops a deck after a moment; check the record's side.
+- Nothing else on the Pi writes to the mixer, and there were no USB errors or
+  resets in the kernel log.
+
+Suspects, in order: the mixer dropping the PHONO routing when an input selector
+moves (test: with DVS working, flip one selector to PHONO and back); the kernel
+driver's capture and playback streams, which start and stop independently and
+are never lined up, after Mixxx restarts its streams; Mixxx itself. If the
+first is it, `djm_midi` should re-send the routing rather than send it only at
+start.
+
+To catch it, [`tools/dvs-check/vcdebug.js`](../tools/dvs-check/vcdebug.js),
+appended to the mapping's script, logs each deck's vinyl state on every change (vinyl on, mode, status, play, the rate the record drives); the lines
+start with `VCDBG` in `~/.mixxx/mixxx.log`, which is complete only after Mixxx
+quits. A deck whose rate drops to 0 while its record plays lost the signal; one
+whose play turns off with the rate still there was stopped by Mixxx.
+
+Workaround meanwhile: restarting the MIDI bridge (`systemctl --user restart
+djm-midi-kernel`) sends the routing again and makes the kiosk restart Mixxx, so
+it clears both of the first two suspects. Rebooting does the same.

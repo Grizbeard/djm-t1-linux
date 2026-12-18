@@ -52,7 +52,7 @@ WRITE  bRequest=0x03  wValue=0x0000  wIndex=0x8003
 WRITE  bRequest=0x03  wValue=0x0000  wIndex=0x8004
 ```
 
-The `wIndex` values `0x8002`, `0x8003`, and `0x8004` behave like device registers; `wValue` is the value written. The read-backs (`bmRequestType = 0xC0`) return `00 01 00`, a status acknowledgement. Reproduced natively with libusb, every write returns status `0` and every read returns `00 01 00`, byte-for-byte identical to the responses the mixer gave the Windows driver. Because these requests target the device (not an interface), no interface claim is needed to issue them. This establishes the arm as correct at the protocol layer.
+The `wIndex` values `0x8002`, `0x8003`, and `0x8004` behave like device registers; `wValue` is the value written. The read-backs (`bmRequestType = 0xC0`) return `00 01 00`, a status acknowledgement. Reproduced natively with libusb, every write returns status `0` and every read returns `00 01 00`, byte-for-byte identical to the responses the mixer gave the Windows driver. Because these requests target the device (not an interface), no interface claim is needed to issue them. This establishes the arm as correct at the protocol layer. (Correct as a capture, but not what a DVS rig wants: `0x1100` and `0x2200` select the CD inputs for USB 1/2 and 3/4. See protocol.md, *Register 0x8002*; `djm_midi` now sends PHONO.)
 
 ### 4.2 The arm is necessary, not sufficient
 
